@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo cáo Cộng tác Viên</title>
+<script src="https://unpkg.com/docx@7.1.0/build/index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<style>
+:root {
+--primary: #1976D2;
+--primary-dark: #1565C0;
+--bg: #f5f9ff;
+}
+body {
+font-family: 'Segoe UI', Arial, sans-serif;
+background: var(--bg);
+margin: 0;
+padding: 20px;
+color: #333;
+}
+.container {
+max-width: 900px;
+margin: auto;
+background: #fff;
+padding: 40px;
+border-radius: 12px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.app-header {
+text-align: center;
+border-bottom: 2px solid var(--primary);
+margin-bottom: 30px;
+padding-bottom: 10px;
+}
+.app-header h1 {
+color: var(--primary);
+margin: 0;
+font-size:18px;
+font-family: "Times New Roman", Georgia, "Noto Serif", serif;
+font-weight: 800;
+text-transform: uppercase;
+letter-spacing: 1.2px;
+text-shadow:
+1px 1px 2px rgba(0, 0, 0, 0.9),
+0.5px 0.5px 1px rgba(255, 255, 255, 0.6);
+}
+.row {
+display: grid;
+grid-template-columns: 1fr 1fr;gap: 20px;margin-bottom: 15px;
+}
+.form-group {
+margin-bottom: 15px;
+}
+label {
+display: block;
+font-weight: 600;
+margin-bottom: 6px;
+font-size: 14px;
+color: #222;
+}
+input, textarea, select {
+width: 100%;
+padding: 12px;
+border: 1px solid #ccc;
+border-radius: 6px;
+font-size: 15px;
+transition: 0.3s;
+box-sizing: border-box;
+}
+input:focus, textarea:focus, select:focus {
+border-color: var(--primary);
+outline: none;
+box-shadow: 0 0 0 3px rgba(25,118,210,0.15);
+}
+textarea {
+height: 80px;
+resize: vertical;
+}
+.actions {
+display: flex;
+gap: 15px;
+margin-top: 30px;
+}
+button {
+flex: 1;
+padding: 15px;
+border: none;
+border-radius: 8px;
+font-size: 16px;
+font-weight: bold;
+cursor: pointer;
+transition: 0.3s;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+color: white;}
+.btn-word {background: #1976D2;
+}
+button:hover {
+opacity: 0.92;
+transform: translateY(-1px);
+}
+button:active {
+transform: translateY(0);
+}
+.site-footer {
+background-color: none;
+color: #1565C0;
+text-align: center;
+padding: 12px 10px;
+font-size: 15px;
+font-weight: bold;
+border-top: 1px solid;
+border-bottom: 1px solid;
+border-image: linear-gradient(to right, #0d2bbf, #66ccff, #0d2bbf) 1;
+margin-top: 10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="app-header">
+<h1>BÁO CÁO CỘNG TÁC VIÊN</h1>
+</div>
+<div class="form-group">
+<label>Họ và tên:</label>
+<input type="text" id="hoTen" placeholder="Nguyễn Văn A">
+</div>
+<div class="form-group">
+<label><b>1. Báo cáo tình hình dư luận xã hội sau Đại hội, nhất là những nội dung Nhân dân quan tâm, phản ánh trên địa bàn và trên không gian mạng:</b></label>
+<textarea id="nd1"></textarea>
+</div>
+<div class="form-group">
+<label><b>2. Số lượng tin, bài đã viết; số lượng tin, bài đã cung cấp, phản ánh cho Ban Công tác 35 và Fanpage “Thanh Khê Ngày Mới” trong tuần.</b> (nêu ngắn gọn nội dung chính của các tin, bài):</label>
+<textarea id="nd2"></textarea>
+</div>
+<div class="form-group">
+<label><b>3. Kết quả vận động cán bộ, công chức, viên chức, đảng viên tại cơ quan, đơn vị, chi bộ tham gia theo dõi, tương tác, chia sẻ các nội dung từ Fanpage “Thanh Khê Ngày Mới”:</b></label>
+<textarea id="nd3"></textarea>
+</div>
+<div class="actions">
+<button class="btn-word" onclick="createDoc()">📄 Tải Word</button>
+</div>
+</div>
+<footer class="site-footer">
+<b>PHƯỜNG THANH KHÊ, THÀNH PHỐ ĐÀ NẴNG</b></footer>
+<script>
+const { Document, Packer, Paragraph, TextRun, AlignmentType } = docx;
+
+// Hàm loại bỏ dấu tiếng Việt
+function removeVietnameseTones(str) {
+str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, "a");
+str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, "e");
+str = str.replace(/ì|í|ị|ỉ|ĩ/g, "i");
+str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, "o");
+str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, "u");
+str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, "y");
+str = str.replace(/đ/g, "d");
+str = str.replace(/À|Á|Ạ|Ả|Ã|Â|Ầ|Ấ|Ậ|Ẩ|Ẫ|Ă|Ằ|Ắ|Ặ|Ẳ|Ẵ/g, "A");
+str = str.replace(/È|É|Ẹ|Ẻ|Ẽ|Ê|Ề|Ế|Ệ|Ể|Ễ/g, "E");
+str = str.replace(/Ì|Í|Ị|Ỉ|Ĩ/g, "I");
+str = str.replace(/Ò|Ó|Ọ|Ỏ|Õ|Ô|Ồ|Ố|Ộ|Ổ|Ỗ|Ơ|Ờ|Ớ|Ợ|Ở|Ỡ/g, "O");
+str = str.replace(/Ù|Ú|Ụ|Ủ|Ũ|Ư|Ừ|Ứ|Ự|Ử|Ữ/g, "U");
+str = str.replace(/Ỳ|Ý|Ỵ|Ỷ|Ỹ/g, "Y");
+str = str.replace(/Đ/g, "D");
+return str.replace(/\s+/g, '');
+}
+
+// Hàm lấy tuần thứ trong năm (ISO 8601)
+function getWeekNumber(d) {
+d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+return weekNo;
+}
+
+async function createDoc() {
+const hoTen = document.getElementById('hoTen').value.trim() || "………………";
+const nd1 = document.getElementById('nd1').value.trim() || "......................................................................................................................";
+const nd2 = document.getElementById('nd2').value.trim() || "......................................................................................................................";
+const nd3 = document.getElementById('nd3').value.trim() || "......................................................................................................................";
+
+const now = new Date();
+const dateStr = `Thanh Khê, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+const fullDateTime = `${dateStr} lúc ${timeStr}`;
+const weekNum = getWeekNumber(now);
+
+const doc = new Document({
+styles: {
+default: {
+document: { run: { font: "Times New Roman", size: 26 } }
+}
+},sections: [{
+children: [
+new Paragraph({
+children: [new TextRun({ text: "BAN CÔNG TÁC 35", bold: true })],
+alignment: AlignmentType.CENTER,
+spacing: { after: 200 }
+}),
+
+new Paragraph({
+children: [new TextRun({ text: "BÁO CÁO CỘNG TÁC VIÊN", bold: true, size: 30 })],
+alignment: AlignmentType.CENTER,
+spacing: { after: 100 }
+}),
+new Paragraph({ text: `Tuần thứ ${weekNum}`, alignment: AlignmentType.CENTER, spacing: { after: 100 } }),
+new Paragraph({ text: fullDateTime, alignment: AlignmentType.CENTER, spacing: { after: 300 } }),
+new Paragraph({ text: `Họ và tên: ${hoTen}` }),
+
+new Paragraph({
+children: [new TextRun({
+text: "1. Báo cáo tình hình dư luận xã hội sau Đại hội, nhất là những nội dung Nhân dân quan tâm, phản ánh trên địa bàn và trên không gian mạng:",
+bold: true
+})],
+spacing: { before: 100 }
+}),
+new Paragraph({ text: nd1 }),
+
+new Paragraph({
+children: [new TextRun({
+text: "2. Số lượng tin, bài đã viết; số lượng tin, bài đã cung cấp, phản ánh cho Ban Công tác 35 và Fanpage “Thanh Khê Ngày Mới” trong tuần; nêu ngắn gọn nội dung chính của các tin, bài:",
+bold: true
+})],
+spacing: { before: 100 }
+}),
+new Paragraph({ text: nd2 }),
+
+new Paragraph({
+children: [new TextRun({
+text: "3. Kết quả vận động cán bộ, công chức, viên chức, đảng viên tại cơ quan, đơn vị, chi bộ tham gia theo dõi, tương tác, chia sẻ các nội dung từ Fanpage “Thanh Khê Ngày Mới”:",
+bold: true
+})],
+spacing: { before: 100 }
+}),
+new Paragraph({ text: nd3 }),
+
+new Paragraph({ text: "", spacing: { before: 400 } }),
+new Paragraph({ text: dateStr, alignment: AlignmentType.RIGHT })
+]
+}]
+});
+const blob = await Packer.toBlob(doc);
+const fileName = `BaoCao_CTV_${removeVietnameseTones(hoTen)}.docx`;
+saveAs(blob, fileName);
+}
+</script>
+</body>
+</html>
